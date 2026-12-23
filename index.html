@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An Evening With You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --cream: #F5EAD8;
+    --red-mid: #8B1a1a;
+  }
+
+  html, body {
+    width: 100%; min-height: 100vh;
+    font-family: 'Cormorant Garamond', serif;
+    background: #3a0808;
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  .curtain-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: url('curtain_bg.jpg') center center / cover no-repeat;
+    filter: brightness(0.68) saturate(1.1);
+  }
+  .curtain-overlay {
+    position: fixed; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at center, rgba(80,0,0,0.08) 0%, rgba(0,0,0,0.38) 100%);
+  }
+
+  /* ── VINE BORDER FRAME (all 4 sides) ── */
+  /* Left */
+  .vine-left {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 4;
+    width: 110px;
+    background: url('rose_vines.png') left top / 110px auto repeat-y;
+    opacity: 0.92;
+  }
+  /* Right */
+  .vine-right {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 4;
+    width: 110px;
+    background: url('rose_vines.png') left top / 110px auto repeat-y;
+    opacity: 0.92;
+    transform: scaleX(-1);
+  }
+  /* Top */
+  .vine-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 4;
+    height: 110px;
+    background: url('rose_vines.png') left top / auto 110px repeat-x;
+    opacity: 0.92;
+    transform: rotate(90deg) translateY(-100%);
+    transform-origin: top left;
+  }
+  /* Bottom */
+  .vine-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 4;
+    height: 110px;
+    background: url('rose_vines.png') left top / auto 110px repeat-x;
+    opacity: 0.92;
+    transform: rotate(90deg) translateY(-100%) scaleX(-1);
+    transform-origin: top left;
+  }
+
+  /* ── GOLD ROPE INSIDE THE VINE BORDER ── */
+  .rope {
+    position: fixed; top: 50px; left: 100px; right: 100px; z-index: 5;
+    height: 20px; display: flex; align-items: center;
+    pointer-events: none;
+  }
+  .rope-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0.45;
+  }
+  .rope-dot {
+    width: 5px; height: 5px; flex-shrink: 0;
+    background: var(--gold); border-radius: 50%;
+    margin: 0 -1px; opacity: 0.55;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px auto; width: 260px;
+  }
+  .divider-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.55), transparent);
+  }
+  .divider-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 90px 140px 80px;
+    text-align: center;
+  }
+  .screen.hidden { display: none; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ══════════ FRONT PAGE ══════════ */
+  .photo-wrap {
+    position: relative;
+    width: 300px; margin: 0 auto 22px;
+    animation: fadeUp 1.2s 0.1s ease both; opacity: 0;
+  }
+  .photo-border {
+    position: absolute; inset: -7px;
+    border: 1px solid rgba(201,168,76,0.45);
+    pointer-events: none; z-index: 1;
+  }
+  .photo-border2 {
+    position: absolute; inset: -13px;
+    border: 1px solid rgba(201,168,76,0.18);
+    pointer-events: none; z-index: 1;
+  }
+  /* Single rose at top-center of photo */
+  .photo-rose-top {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 22px; z-index: 2; line-height: 1;
+  }
+  .photo-wrap img {
+    width: 100%; display: block;
+    object-fit: cover;
+    object-position: center top;
+    height: 440px;
+    filter: brightness(1.05) contrast(1.02);
+  }
+
+  .front-names {
+    font-size: 1.65rem; font-weight: 300; font-style: italic;
+    color: var(--cream); margin-bottom: 4px;
+    animation: fadeUp 1.2s 0.3s ease both; opacity: 0;
+  }
+  .front-date {
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 0.3em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 22px;
+    animation: fadeUp 1.2s 0.45s ease both; opacity: 0;
+  }
+
+  .btn-continue {
+    font-family: 'Cinzel', serif; font-size: 10px;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    background: var(--red-mid); color: var(--cream);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 16px 44px; cursor: pointer;
+    transition: all 0.3s ease;
+    animation: fadeUp 1.2s 0.6s ease both; opacity: 0;
+  }
+  .btn-continue:hover { background: #a02222; transform: translateY(-1px); }
+
+  /* ══════════ INVITE PAGE ══════════ */
+  .eyebrow {
+    font-family: 'Cinzel', serif; font-size: 10px;
+    letter-spacing: 0.35em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 18px;
+    animation: fadeUp 1.2s 0.1s ease both; opacity: 0;
+  }
+  .headline {
+    font-size: clamp(2.2rem, 4.2vw, 3.1rem); font-weight: 300;
+    line-height: 1.2; color: var(--cream);
+    animation: fadeUp 1.2s 0.25s ease both; opacity: 0;
+  }
+  .headline em { font-style: italic; color: #e8a0a0; }
+
+  .subtext-big {
+    font-size: 1.15rem; font-style: italic;
+    color: var(--cream); line-height: 1.65; margin-top: 6px;
+    animation: fadeUp 1.2s 0.4s ease both; opacity: 0;
+  }
+  .subtext-small {
+    font-size: 0.82rem; color: rgba(245,234,216,0.5);
+    letter-spacing: 0.05em; margin-top: 10px;
+    animation: fadeUp 1.2s 0.5s ease both; opacity: 0;
+  }
+
+  .btn-row {
+    display: flex; gap: 14px; justify-content: center;
+    margin-top: 30px;
+    animation: fadeUp 1.2s 0.65s ease both; opacity: 0;
+  }
+  .btn {
+    font-family: 'Cinzel', serif; font-size: 10px;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    border: none; cursor: pointer;
+    padding: 17px 34px; transition: all 0.3s ease; line-height: 1.5;
+  }
+  .btn-yes { background: var(--red-mid); color: var(--cream); border: 1px solid rgba(201,168,76,0.25); }
+  .btn-yes:hover { background: #a02222; transform: translateY(-1px); }
+  .btn-no { background: transparent; color: var(--cream); border: 1px solid rgba(245,234,216,0.3); }
+  .btn-no:hover { border-color: rgba(245,234,216,0.6); }
+
+  /* ══════════ YES SCREEN ══════════ */
+  .yes-rose { font-size: 48px; display: block; margin-bottom: 20px; }
+  .yes-title {
+    font-size: clamp(1.9rem, 4.2vw, 2.7rem); font-weight: 300;
+    color: var(--cream); margin-bottom: 14px;
+  }
+  .yes-message {
+    font-size: 1.05rem; font-style: italic;
+    color: rgba(245,234,216,0.82); line-height: 1.75; margin-bottom: 28px;
+  }
+  .details-box {
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 24px 36px;
+    background: rgba(255,255,255,0.06);
+    max-width: 440px; width: 100%; margin: 0 auto;
+  }
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label {
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 0.28em; color: rgba(201,168,76,0.8);
+    text-transform: uppercase; flex-shrink: 0; margin-right: 16px;
+  }
+  .detail-value { font-style: italic; font-size: 0.97rem; color: var(--cream); text-align: right; }
+
+  .with-love {
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 0.3em; color: rgba(201,168,76,0.65);
+    text-transform: uppercase; margin-top: 24px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .with-love::before, .with-love::after { content: '✦'; font-size: 7px; color: var(--gold); }
+
+  /* Floating particles */
+  .particle {
+    position: fixed; z-index: 4; pointer-events: none;
+    opacity: 0; animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(105vh); opacity: 0; }
+    6%   { opacity: 0.7; }
+    94%  { opacity: 0.45; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+  }
+
+  .petal {
+    position: fixed; pointer-events: none; z-index: 100;
+    animation: fallPetal linear forwards;
+  }
+  @keyframes fallPetal {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  }
+
+  @media (max-width: 760px) {
+    .screen { padding: 80px 12px 70px; }
+    .vine-left, .vine-right { width: 70px; }
+    .vine-left { background-size: 70px auto; }
+    .vine-right { background-size: 70px auto; }
+    .vine-top, .vine-bottom { height: 70px; }
+    .rope { left: 65px; right: 65px; top: 36px; }
+    .photo-wrap { width: 240px; }
+    .photo-wrap img { height: 350px; }
+    .details-box { padding: 14px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="curtain-bg"></div>
+<div class="curtain-overlay"></div>
+
+<!-- Vine border on all 4 sides -->
+<div class="vine-left"></div>
+<div class="vine-right"></div>
+<div class="vine-top"></div>
+<div class="vine-bottom"></div>
+
+<!-- Gold rope line -->
+<div class="rope">
+  <div class="rope-line"></div>
+  <div class="rope-dot"></div>
+  <div class="rope-line"></div>
+  <div class="rope-dot"></div>
+  <div class="rope-line"></div>
+</div>
+
+<div id="particle-layer"></div>
+
+<!-- ══════════ FRONT PAGE ══════════ -->
+<div class="screen" id="front-page">
+  <div class="photo-wrap">
+    <div class="photo-border"></div>
+    <div class="photo-border2"></div>
+    <span class="photo-rose-top">🌹</span>
+    <img src="us.jpeg" alt="Us" />
+  </div>
+
+  <p class="front-names">Tshwanelo &amp; Liya</p>
+  <p class="front-date">An Evening Together · 2026</p>
+
+  <div class="divider" style="animation: fadeUp 1.2s 0.55s ease both; opacity:0; margin-bottom:20px;">
+    <div class="divider-line"></div>
+    <div class="divider-icon">🌹</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <button class="btn-continue" onclick="goToInvite()">Open Your Invitation ✦</button>
+</div>
+
+<!-- ══════════ INVITE PAGE ══════════ -->
+<div class="screen hidden" id="invite-page">
+  <p class="eyebrow">A Special Invitation</p>
+
+  <div class="divider" style="animation: fadeUp 1.2s 0.2s ease both; opacity:0;">
+    <div class="divider-line"></div>
+    <div class="divider-icon">🌹</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <h1 class="headline">Will you have dinner with <em>me,<br>Tshwanelo?</em></h1>
+
+  <div class="divider" style="animation: fadeUp 1.2s 0.38s ease both; opacity:0; margin-top:12px;">
+    <div class="divider-line"></div>
+    <div class="divider-icon">🌹</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <p class="subtext-big">Every evening is better<br>when I get to spend it with you.</p>
+  <p class="subtext-small">Just the two of us, romantic scenery, good food and you.</p>
+
+  <div class="btn-row">
+    <button class="btn btn-yes" id="yes-btn" onclick="sayYes()">Yes, of course ✦</button>
+    <button class="btn btn-no" id="no-btn" onclick="clickNo()">No, i dont want you</button>
+  </div>
+</div>
+
+<!-- ══════════ YES SCREEN ══════════ -->
+<div class="screen hidden" id="yes-screen">
+  <span class="yes-rose">🌹</span>
+  <h2 class="yes-title">She said yes.</h2>
+  <p class="yes-message">
+    "I thought you'd say no, lol. I'm joking I knew you would say yes."<br>
+    I can't wait to see you Liya.
+  </p>
+
+  <div class="details-box">
+    <div class="detail-row">
+      <span class="detail-label">Restaurant</span>
+      <span class="detail-value">Its a surprise</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Date</span>
+      <span class="detail-value">24 December 2026</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Time</span>
+      <span class="detail-value">6:00 in the evening</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Dress Code</span>
+      <span class="detail-value">Whatever makes you feel beautiful</span>
+    </div>
+  </div>
+
+  <div class="with-love">With Love</div>
+</div>
+
+<script>
+  function goToInvite() {
+    document.getElementById('front-page').classList.add('hidden');
+    document.getElementById('invite-page').classList.remove('hidden');
+  }
+
+  const noPhrases = [
+    "No, your joking",
+    "Are you sure?",
+    "Really sure?",
+    "Think again...",
+    "Last chance!",
+    "Don't do this 🥺",
+    "Pleaseee",
+    "I'm begging you",
+    "okay fine 😔",
+  ];
+
+  let noCount = 0;
+  function clickNo() {
+    noCount++;
+    const noBtn = document.getElementById('no-btn');
+    const yesBtn = document.getElementById('yes-btn');
+
+    // Grow yes button
+    const newFontSize = 14 + noCount * 5;
+    yesBtn.style.fontSize = newFontSize + 'px';
+    yesBtn.style.padding = (17 + noCount * 4) + 'px ' + (34 + noCount * 8) + 'px';
+    yesBtn.style.transition = 'all 0.3s ease';
+
+    // Shrink + fade no button
+    const noFontSize = Math.max(7, 14 - noCount * 1.5);
+    noBtn.style.fontSize = noFontSize + 'px';
+    noBtn.style.padding = Math.max(5, 17 - noCount * 2) + 'px ' + Math.max(8, 34 - noCount * 4) + 'px';
+    noBtn.style.opacity = Math.max(0.15, 1 - noCount * 0.12);
+    noBtn.style.transition = 'all 0.3s ease';
+
+    // Change no button text
+    noBtn.textContent = noPhrases[Math.min(noCount, noPhrases.length - 1)];
+
+    // Hide no button after enough clicks
+    if (noCount >= noPhrases.length - 1) {
+      noBtn.style.visibility = 'hidden';
+    }
+  }
+
+  function sayYes() {
+    launchPetals();
+    setTimeout(() => {
+      document.getElementById('invite-page').classList.add('hidden');
+      const nb = document.getElementById('no-btn');
+      if (nb) nb.style.display = 'none';
+      document.getElementById('yes-screen').classList.remove('hidden');
+      spawnParticles();
+      launchPetals();
+    }, 300);
+  }
+
+  const emojis = ['🌹','💕','🌸','💗','💖','🌺'];
+  function spawnParticles() {
+    const layer = document.getElementById('particle-layer');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.fontSize = (10 + Math.random() * 12) + 'px';
+      p.style.animationDuration = (10 + Math.random() * 14) + 's';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      layer.appendChild(p);
+    }
+  }
+
+  const confetti = ['🌹','💕','💖','🌸','💗','🌺'];
+  function launchPetals() {
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        p.textContent = confetti[Math.floor(Math.random() * confetti.length)];
+        p.style.left = (Math.random() * 100) + 'vw';
+        p.style.top = '-20px';
+        p.style.fontSize = (12 + Math.random() * 14) + 'px';
+        p.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 6000);
+      }, i * 40);
+    }
+  }
+</script>
+</body>
+</html>
